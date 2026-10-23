@@ -2,50 +2,128 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TRTT FAMILY</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>TRTT FAMILY - Live Tree</title>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@600&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;background:#0a0918;overflow:hidden}
-canvas{display:block;width:100%;height:100%}
-#title{position:fixed;top:16px;left:50%;transform:translateX(-50%);color:#fff;font-family:'Great Vibes',cursive;font-size:34px;text-shadow:0 0 18px #ff7eb8;z-index:5;text-align:center;line-height:1}
-#title b{font-family:'Poppins',sans-serif;font-size:10px;letter-spacing:3px;color:#8ecfff;display:block;margin-top:4px}
-#tap{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);color:#ffb3d1;background:rgba(255,105,150,0.14);border:1px solid rgba(255,150,190,0.35);padding:10px 20px;border-radius:28px;font-size:12px;font-family:'Poppins';backdrop-filter:blur(10px);z-index:5}
+html,body{width:100%;height:100%;background:radial-gradient(ellipse at bottom,#1e1c35 0%,#0a0918 65%);overflow:hidden}
+canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+#title{position:fixed;top:14px;left:50%;transform:translateX(-50%);color:#fff;font-family:'Great Vibes',cursive;font-size:36px;text-shadow:0 0 22px #ff7eb8;z-index:10;text-align:center;pointer-events:none}
+#title b{font-family:'Poppins',sans-serif;font-size:10px;display:block;letter-spacing:3px;color:#8ecfff;margin-top:2px}
+#tap{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);color:#ffbbd6;background:rgba(255,100,150,0.15);border:1px solid rgba(255,150,190,0.4);padding:9px 20px;border-radius:24px;font:11px Poppins;letter-spacing:1px;backdrop-filter:blur(10px);z-index:10}
 </style>
 </head>
 <body>
 <div id="title">Rokshana's Garden<b>TAIFA • TASRIF • TRTT FAMILY</b></div>
-<div id="tap">🌸 TAP TO BLOOM 🌸</div>
+<div id="tap">🌸 TAP FOR MORE BLOOMS 🌸</div>
 <canvas id="c"></canvas>
 <script>
-const c=document.getElementById('c'),ctx=c.getContext('2d');
-let W,H;function R(){W=innerWidth;H=innerHeight;c.width=W;c.height=H;}R();
-let branches=[],flowers=[],growProg=0;
-function buildTree(){
-  branches=[];flowers=[];growProg=0;
-  let stack=[{x:W/2,y:H*0.92,len:H*0.22,ang:-Math.PI/2,thick:16,depth:0}];
-  while(stack.length){
-    let b=stack.pop();if(b.depth>7)continue;
-    let x2=b.x+Math.cos(b.ang)*b.len,y2=b.y+Math.sin(b.ang)*b.len;
-    branches.push({x1:b.x,y1:b.y,x2:x2,y2:y2,thick:b.thick,depth:b.depth});
-    if(b.depth>=4&&Math.random()<0.75){flowers.push({x:x2,y:y2,col:b.depth%2==0?'#ff8abf':'#7ec8ff',size:0,max:6+Math.random()*5,open:0,ang:Math.random()*6.28,phase:Math.random()*10});}
-    let nLen=b.len*0.70,nThick=b.thick*0.68;
-    if(b.depth==0){stack.push({x:x2,y:y2,len:nLen*1.1,ang:-Math.PI/2-0.48,thick:nThick,depth:b.depth+1});stack.push({x:x2,y:y2,len:nLen*1.1,ang:-Math.PI/2+0.48,thick:nThick,depth:b.depth+1});}
-    else{let s=b.depth<3?0.55:0.62;let r1=(Math.random()-0.5)*0.18,r2=(Math.random()-0.5)*0.18;stack.push({x:x2,y:y2,len:nLen,ang:b.ang-s+r1,thick:nThick,depth:b.depth+1});stack.push({x:x2,y:y2,len:nLen,ang:b.ang+s+r2,thick:nThick,depth:b.depth+1});if(b.depth>2&&Math.random()>0.55)stack.push({x:x2,y:y2,len:nLen*0.8,ang:b.ang+(Math.random()-0.5)*0.6,thick:nThick*0.8,depth:b.depth+1});}
-  }branches.sort((a,b)=>a.depth-b.depth);
+const canvas=document.getElementById('c'), ctx=canvas.getContext('2d');
+let W,H; function size(){W=innerWidth;H=innerHeight;canvas.width=W;canvas.height=H;} size(); addEventListener('resize',()=>{size(); build();});
+let branches=[], flowers=[], petals=[], grow=0;
+
+// FIXED TREE - build once, no random every frame = no vibration
+function build(){
+  branches=[]; flowers=[]; grow=0;
+  const cx=W/2, baseY=H*0.94;
+  // Intertwined trunk - two curves twisting
+  let segs=28;
+  for(let i=0;i<segs;i++){
+    let t=i/segs, t2=(i+1)/segs;
+    let y1=baseY - t*H*0.55, y2=baseY - t2*H*0.55;
+    let twist=Math.sin(t*Math.PI*2.2)*18;
+    let x1a=cx+twist-8, x2a=cx+Math.sin(t2*Math.PI*2.2)*18-8;
+    let x1b=cx-twist+8, x2b=cx-Math.sin(t2*Math.PI*2.2)*18+8;
+    branches.push({x1:x1a,y1:y1,x2:x2a,y2:y2,w:14*(1-t*0.6),d:i});
+    branches.push({x1:x1b,y1:y1,x2:x2b,y2:y2,w:14*(1-t*0.6),d:i});
+  }
+  // Main two arms
+  let leftX=cx-20, rightX=cx+20, topY=baseY-H*0.55;
+  // Left arm
+  buildArm(leftX, topY, -0.85, 16, 0, 0);
+  // Right arm  
+  buildArm(rightX, topY, 0.85, 16, 1, 0);
 }
-buildTree();
+function buildArm(x,y,angBase,lenW,side,depth){
+  if(depth>6) return;
+  let len=H*0.12*(0.75**depth)*(0.9+Math.random()*0.2);
+  let ang=angBase + (Math.random()-0.5)*0.35 + side*0.2;
+  let x2=x+Math.cos(ang-Math.PI/2)*len;
+  let y2=y+Math.sin(ang-Math.PI/2)*len;
+  branches.push({x1:x,y1:y,x2:x2,y2:y2,w:lenW*(0.72**depth),d:30+depth});
+  if(depth>=2 && Math.random()<0.8){
+    flowers.push({x:x2,y:y2,col:side==0?'#ff8ac2':'#7ec8ff',size:0,max:12+Math.random()*10,open:0,phase:Math.random()*10});
+  }
+  if(depth<6){
+    buildArm(x2,y2,angBase-0.45,lenW,side,depth+1);
+    buildArm(x2,y2,angBase+0.45,lenW,side,depth+1);
+  }
+}
+build();
+
+function drawTree(){
+  for(let b of branches){
+    let p=Math.min(1,(grow*1.6 - b.d*0.02));
+    if(p<=0) continue; if(p>1) p=1;
+    let x=b.x1+(b.x2-b.x1)*p, y=b.y1+(b.y2-b.y1)*p;
+    let grad=ctx.createLinearGradient(b.x1,b.y1,x,y);
+    grad.addColorStop(0,'#4a2f24'); grad.addColorStop(1,'#8a5a3f');
+    ctx.strokeStyle=grad; ctx.lineWidth=b.w*p; ctx.lineCap='round';
+    ctx.shadowColor='#ffcc66'; ctx.shadowBlur=b.d<28?12:0;
+    ctx.beginPath(); ctx.moveTo(b.x1,b.y1); ctx.lineTo(x,y); ctx.stroke();
+    ctx.shadowBlur=0;
+  }
+}
 function loop(){
-  ctx.fillStyle='rgba(10,9,24,0.35)';ctx.fillRect(0,0,W,H);
-  if(growProg<1)growProg+=0.008;
-  for(let br of branches){let p=Math.min(1,(growProg*1.8-br.depth*0.14));if(p<=0)continue;let x=br.x1+(br.x2-br.x1)*p,y=br.y1+(br.y2-br.y1)*p;ctx.strokeStyle=br.depth<2?'#5c3a2e':'#7a4a3a';ctx.lineWidth=br.thick*p;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(br.x1,br.y1);ctx.lineTo(x,y);ctx.stroke();}
-  for(let f of flowers){if(f.open<1&&growProg>0.65){f.open+=0.02;f.size=Math.min(f.max,f.size+0.1);}f.phase+=0.015;if(f.open<=0)continue;ctx.save();ctx.translate(f.x+Math.sin(f.phase)*0.3,f.y+Math.cos(f.phase*0.7)*0.2);ctx.globalAlpha=f.open;ctx.rotate(f.ang);ctx.fillStyle=f.col;for(let i=0;i<5;i++){ctx.rotate(Math.PI*2/5);ctx.beginPath();ctx.ellipse(0,-f.size*0.7,f.size*0.4,f.size*0.7,0,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#ffe85a';ctx.beginPath();ctx.arc(0,0,f.size*0.2,0,Math.PI*2);ctx.fill();ctx.restore();}
-  if(growProg>0.6){ctx.save();ctx.textAlign='center';ctx.shadowColor='#ff9ecd';ctx.shadowBlur=18;ctx.fillStyle='#ffb3e0';ctx.font='bold 21px Poppins';ctx.fillText('Taifa',W*0.28,H*0.45);ctx.shadowColor='#8ecfff';ctx.fillStyle='#8ecfff';ctx.fillText('Tasrif',W*0.76,H*0.47);ctx.shadowColor='#ff7eb8';ctx.shadowBlur=26;ctx.fillStyle='#ff9ecd';ctx.font='bold 24px Poppins';ctx.fillText('Rokshana',W*0.5,H*0.94);ctx.font='10px Poppins';ctx.globalAlpha=0.7;ctx.fillText('mother root',W*0.5,H*0.94+17);ctx.restore();}
+  ctx.fillStyle='rgba(10,9,24,0.28)'; ctx.fillRect(0,0,W,H);
+  // stars
+  ctx.fillStyle='rgba(255,255,255,0.18)';
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(Math.random()*W,Math.random()*H*0.5,Math.random()*0.8,0,Math.PI*2);ctx.fill();}
+  if(grow<1) grow+=0.007;
+  drawTree();
+  for(let f of flowers){
+    if(f.open<1 && grow>0.55){f.open+=0.015; f.size=Math.min(f.max,f.size+0.18);}
+    f.phase+=0.012;
+    if(f.open<=0) continue;
+    ctx.save();
+    ctx.translate(f.x+Math.sin(f.phase)*0.4,f.y+Math.cos(f.phase*0.6)*0.2);
+    ctx.globalAlpha=f.open;
+    let g=ctx.createRadialGradient(0,0,1,0,0,f.size);
+    g.addColorStop(0,'#fff'); g.addColorStop(0.3,f.col); g.addColorStop(1,f.col+'bb');
+    ctx.fillStyle=g;
+    for(let k=0;k<5;k++){ctx.rotate(Math.PI*2/5);ctx.beginPath();ctx.ellipse(0,-f.size*0.65,f.size*0.42,f.size*0.7,0,0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle='#ffe45e';ctx.beginPath();ctx.arc(0,0,f.size*0.22,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+  // petals falling
+  for(let i=petals.length-1;i>=0;i--){
+    let p=petals[i]; p.y+=p.sy; p.x+=Math.sin(p.ph)*0.6; p.ph+=0.02; p.rot+=0.01;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=p.a;ctx.fillStyle=p.col;
+    ctx.beginPath();ctx.ellipse(0,0,5,2.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    if(p.y>H) petals.splice(i,1);
+  }
+  if(grow>0.7){
+    ctx.save();ctx.textAlign='center';ctx.shadowBlur=20;
+    ctx.shadowColor='#ff8ac2';ctx.fillStyle='#ffb3e0';ctx.font='bold 22px Poppins';ctx.fillText('Taifa',W*0.28,H*0.40);
+    ctx.shadowColor='#7ec8ff';ctx.fillStyle='#8ecfff';ctx.fillText('Tasrif',W*0.75,H*0.42);
+    ctx.shadowColor='#ffcc66';ctx.shadowBlur=28;ctx.fillStyle='#ffd27a';ctx.font='bold 26px Great Vibes';ctx.fillText('Rokshana',W*0.5,H*0.92);
+    ctx.font='11px Poppins';ctx.globalAlpha=0.8;ctx.fillStyle='#ffdd99';ctx.fillText('mother root',W*0.5,H*0.92+18);
+    ctx.restore();
+  }
   requestAnimationFrame(loop);
-}loop();
-function burst(){for(let i=0;i<22;i++)setTimeout(()=>{let x=W*0.25+Math.random()*W*0.5,y=H*0.25+Math.random()*H*0.35;flowers.push({x,y,col:Math.random()>0.5?'#ff7eb8':'#7ec8ff',size:0,max:6+Math.random()*5,open:0,ang:Math.random()*6.28,phase:Math.random()*10});},i*40);document.getElementById('tap').style.display='none';}
-c.addEventListener('click',burst);c.addEventListener('touchstart',burst,{passive:true});setTimeout(burst,800);
+}
+loop();
+function burst(){
+  for(let i=0;i<18;i++){
+    let x=W*0.2+Math.random()*W*0.6, y=H*0.2+Math.random()*H*0.4;
+    flowers.push({x,y,col:Math.random()>0.5?'#ff8ac2':'#7ec8ff',size:0,max:10+Math.random()*9,open:0,phase:Math.random()*10});
+  }
+  for(let i=0;i<25;i++) petals.push({x:Math.random()*W,y:-10,sy:0.5+Math.random()*1.2,ph:Math.random()*10,rot:Math.random()*6.28,a:0.6+Math.random()*0.4,col:Math.random()>0.5?'#ffb3d6':'#a8d8ff'});
+}
+canvas.addEventListener('click',burst); canvas.addEventListener('touchstart',burst,{passive:true});
+setTimeout(burst,900);
+setInterval(()=>{if(petals.length<30) petals.push({x:Math.random()*W,y:-10,sy:0.4+Math.random()*0.6,ph:Math.random()*10,rot:Math.random()*6.28,a:0.5,col:Math.random()>0.5?'#ffb3d6':'#a8d8ff'});},200);
 </script>
 </body>
 </html>
