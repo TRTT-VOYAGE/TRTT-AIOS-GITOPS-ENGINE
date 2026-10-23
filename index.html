@@ -2,29 +2,49 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>TRTT FAMILY - Rokshana | Taifa | Tasrif</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRTT FAMILY</title>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@600&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:radial-gradient(ellipse at bottom,#1b1a33 0%,#0a0918 100%);overflow:hidden;width:100vw;height:100vh;font-family:'Poppins',sans-serif}
-canvas{position:absolute;top:0;left:0;width:100%;height:100%}
-#title{position:fixed;top:18px;left:50%;transform:translateX(-50%);color:#fff;font-family:'Great Vibes',cursive;font-size:32px;letter-spacing:1px;text-shadow:0 0 20px #ff7eb8;z-index:10;text-align:center;white-space:nowrap}
-#title span{font-family:'Poppins',sans-serif;font-size:11px;display:block;letter-spacing:3px;color:#8ecfff;margin-top:-6px;text-transform:uppercase;opacity:0.8}
-#tap{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);color:#ffb3d1;background:rgba(255,105,150,0.12);border:1px solid rgba(255,150,190,0.3);padding:10px 22px;border-radius:30px;font-size:12px;backdrop-filter:blur(12px);z-index:10;animation:blink 2.5s infinite;letter-spacing:1px}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0.5}}
+html,body{width:100%;height:100%;background:#0a0918;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#title{position:fixed;top:16px;left:50%;transform:translateX(-50%);color:#fff;font-family:'Great Vibes',cursive;font-size:34px;text-shadow:0 0 18px #ff7eb8;z-index:5;text-align:center;line-height:1}
+#title b{font-family:'Poppins',sans-serif;font-size:10px;letter-spacing:3px;color:#8ecfff;display:block;margin-top:4px}
+#tap{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);color:#ffb3d1;background:rgba(255,105,150,0.14);border:1px solid rgba(255,150,190,0.35);padding:10px 20px;border-radius:28px;font-size:12px;font-family:'Poppins';backdrop-filter:blur(10px);z-index:5}
 </style>
 </head>
 <body>
-<div id="title">Rokshana's Garden <span>Taifa • Tasrif • TRTT Family</span></div>
-<div id="tap">🌸 TAP TO BLOOM 🌸</div>
+<div id="title">Rokshana's Garden<b>TAIFA • TASRIF • TRTT FAMILY</b></div>
+<div id="tap">🌸 TAP ANYWHERE TO BLOOM 🌸</div>
 <canvas id="c"></canvas>
 <script>
-const canvas=document.getElementById('c');
-const ctx=canvas.getContext('2d');
-let W,H,DPR;
-function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,2);
-  W=innerWidth; H=innerHeight;
-  canvas.width=W*DPR; canvas.height=H*DPR;
-  canvas.style.width=W+'px'; canvas.style.height
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+let W,H;function R(){W=innerWidth;H=innerHeight;c.width=W;c.height=H;}R();addEventListener('resize',R);
+let prog=0,flowers=[];
+function flower(x,y,col){flowers.push({x,y,col,size:0,max:6+Math.random()*5,open:0,ang:Math.random()*6.28,swing:Math.random()*0.08-0.04});}
+function drawFlower(f){ctx.save();ctx.translate(f.x,f.y);ctx.globalAlpha=f.open;ctx.rotate(f.ang);ctx.fillStyle=f.col;for(let i=0;i<5;i++){ctx.rotate(Math.PI*2/5);ctx.beginPath();ctx.ellipse(0,-f.size*0.7,f.size*0.4,f.size*0.7,0,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#ffe85a';ctx.beginPath();ctx.arc(0,0,f.size*0.2,0,Math.PI*2);ctx.fill();ctx.restore();}
+function drawBranch(x,y,len,ang,thick,depth){
+ if(depth>7)return;let p=Math.min(1,prog*2.2-depth*0.28);if(p<=0)return;
+ let x2=x+Math.cos(ang)*len*p,y2=y+Math.sin(ang)*len*p;
+ ctx.strokeStyle=depth<2?'#5c3a2e':'#7a4a3a';ctx.lineWidth=thick*p;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();
+ if(p<1)return;
+ if(depth>=4 && Math.random()<0.65 && flowers.length<120){flower(x2,y2,depth%2==0?'#ff8abf':'#7ec8ff');}
+ let nLen=len*0.70,nThick=thick*0.68;
+ if(depth==0){drawBranch(x2,y2,nLen*1.1,-Math.PI/2-0.45,nThick,depth+1);drawBranch(x2,y2,nLen*1.1,-Math.PI/2+0.45,nThick,depth+1);}
+ else{let spread=depth<3?0.55:0.65;drawBranch(x2,y2,nLen,ang-spread+(Math.random()-0.5)*0.2,nThick,depth+1);drawBranch(x2,y2,nLen,ang+spread+(Math.random()-0.5)*0.2,nThick,depth+1);if(depth>2&&Math.random()>0.6)drawBranch(x2,y2,nLen*0.8,ang+(Math.random()-0.5)*0.6,nThick*0.8,depth+1);}
+}
+function loop(){
+ ctx.fillStyle='rgba(10,9,24,0.22)';ctx.fillRect(0,0,W,H);
+ if(prog<2)prog+=0.012;
+ drawBranch(W/2,H*0.92,H*0.22,-Math.PI/2,16,0);
+ for(let f of flowers){if(f.open<1){f.open+=0.03;f.size+=0.12;if(f.size>f.max)f.size=f.max;}f.ang+=f.swing*0.05;drawFlower(f);}
+ if(prog>0.6){ctx.save();ctx.textAlign='center';ctx.shadowColor='#ff9ecd';ctx.shadowBlur=20;ctx.fillStyle='#ffb3e0';ctx.font='bold 22px Poppins';let y1=H*0.45+Math.sin(Date.now()*0.002)*2;ctx.fillText('Taifa',W*0.28,y1);ctx.shadowColor='#8ecfff';ctx.fillStyle='#8ecfff';ctx.fillText('Tasrif',W*0.76,y1+12);ctx.shadowColor='#ff7eb8';ctx.shadowBlur=28;ctx.fillStyle='#ff9ecd';ctx.font='bold 24px Poppins';ctx.fillText('Rokshana',W*0.5,H*0.94+Math.sin(Date.now()*0.0015)*2);ctx.font='10px Poppins';ctx.globalAlpha=0.7;ctx.fillText('mother root',W*0.5,H*0.94+18);ctx.restore();}
+ requestAnimationFrame(loop);
+}
+loop();
+function burst(){for(let i=0;i<28;i++)setTimeout(()=>{let x=W*0.22+Math.random()*W*0.56,y=H*0.22+Math.random()*H*0.38;flower(x,y,Math.random()>0.5?'#ff7eb8':'#7ec8ff');},i*35);document.getElementById('tap').style.display='none';}
+c.addEventListener('click',burst);c.addEventListener('touchstart',burst,{passive:true});setTimeout(burst,1000);
+</script>
+</body>
+</html>
