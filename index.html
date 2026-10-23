@@ -1,47 +1,30 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TRTT FAMILY - Rokshana Family Tree</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>TRTT FAMILY - Rokshana | Taifa | Tasrif</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@600&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#0a0a1a;overflow:hidden;font-family: 'Segoe UI', sans-serif;touch-action:manipulation}
-canvas{display:block}
-#hint{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);color:#ffb3d1;font-size:14px;background:rgba(255,100,150,0.15);padding:8px 16px;border-radius:20px;border:1px solid rgba(255,150,180,0.3);animation:blink 2s infinite;z-index:10}
+body{background:radial-gradient(ellipse at bottom,#1b1a33 0%,#0a0918 100%);overflow:hidden;width:100vw;height:100vh;font-family:'Poppins',sans-serif}
+canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+#title{position:fixed;top:18px;left:50%;transform:translateX(-50%);color:#fff;font-family:'Great Vibes',cursive;font-size:32px;letter-spacing:1px;text-shadow:0 0 20px #ff7eb8;z-index:10;text-align:center;white-space:nowrap}
+#title span{font-family:'Poppins',sans-serif;font-size:11px;display:block;letter-spacing:3px;color:#8ecfff;margin-top:-6px;text-transform:uppercase;opacity:0.8}
+#tap{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);color:#ffb3d1;background:rgba(255,105,150,0.12);border:1px solid rgba(255,150,190,0.3);padding:10px 22px;border-radius:30px;font-size:12px;backdrop-filter:blur(12px);z-index:10;animation:blink 2.5s infinite;letter-spacing:1px}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0.5}}
-.names{position:fixed;pointer-events:none;transition:all 1s}
 </style>
 </head>
 <body>
+<div id="title">Rokshana's Garden <span>Taifa • Tasrif • TRTT Family</span></div>
+<div id="tap">🌸 TAP TO BLOOM 🌸</div>
 <canvas id="c"></canvas>
-<div id="hint">🌸 Tap to Bloom 🌸 Rokshana → Taifa ❤️ Tasrif 🇧🇩</div>
 <script>
-const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
-let W,H,DPR=Math.min(window.devicePixelRatio||1,2);
-function resize(){W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0);}
-resize();addEventListener('resize',resize);
-let blooms=[],branches=[],particles=[];
-let bloomed=false;
-class Branch{
- constructor(x,y,len,ang,wid,depth){this.x=x;this.y=y;this.len=len;this.ang=ang;this.wid=wid;this.depth=depth;this.grow=0;this.children=[]}
- update(){if(this.grow<1){this.grow+=0.025;return false}if(this.children.length==0&&this.depth<6){let n=this.depth<3?2:Math.random()>0.3?2:1;for(let i=0;i<n;i++){let a=this.ang+(Math.random()-0.5)*0.9 - (i-0.5)*0.5;let l=this.len*(0.65+Math.random()*0.2);if(l>8){this.children.push(new Branch(this.x+Math.cos(this.ang)*this.len*this.grow,this.y+Math.sin(this.ang)*this.len*this.grow,l,a,Math.max(1,this.wid*0.7),this.depth+1))}}if(this.depth>3&&Math.random()>0.3)blooms.push(new Bloom(this.x+Math.cos(this.ang)*this.len,this.y+Math.sin(this.ang)*this.len))}let done=true;for(let ch of this.children)if(!ch.update())done=false;return this.grow>=1&&done}
- draw(){let x2=this.x+Math.cos(this.ang)*this.len*this.grow;let y2=this.y+Math.sin(this.ang)*this.len*this.grow;ctx.strokeStyle=`rgb(${60+this.depth*15},${30+this.depth*5},${40})`;ctx.lineWidth=this.wid;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(this.x,this.y);ctx.lineTo(x2,y2);ctx.stroke();for(let ch of this.children)ch.draw()}
-}
-class Bloom{
- constructor(x,y){this.x=x+ (Math.random()-0.5)*10;this.y=y+ (Math.random()-0.5)*10;this.r=0;this.tr=6+Math.random()*8;this.c=Math.random()>0.5?'#ff7eb8':'#7ec8ff';this.a=0;this.va=0.02+Math.random()*0.03;this.open=0}
- update(){if(this.open<1)this.open+=0.04;if(this.open>=1){this.a+=this.va;this.r=Math.sin(this.a)*0.1} }
- draw(){ctx.save();ctx.translate(this.x,this.y);ctx.rotate(this.r);ctx.globalAlpha=this.open;let g=ctx.createRadialGradient(0,0,1,0,0,this.tr);g.addColorStop(0,'#fff');g.addColorStop(0.3,this.c);g.addColorStop(1,this.c+'88');ctx.fillStyle=g;for(let i=0;i<5;i++){ctx.rotate(Math.PI*2/5);ctx.beginPath();ctx.ellipse(0,-this.tr*0.6,this.tr*0.45,this.tr*0.7,0,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#ffeb3b';ctx.beginPath();ctx.arc(0,0,this.tr*0.25,0,Math.PI*2);ctx.fill();ctx.restore()}
-}
-let root;
-function init(){blooms=[];branches=[];particles=[];bloomed=false;root=new Branch(W/2,H*0.95,H*0.22,-Math.PI/2,14,0);}
-init();
-let labels=[{name:'Rokshana',x:0.5,y:0.92,color:'#ff9ecd',size:22},{name:'Taifa',x:0.28,y:0.5,color:'#ffb3d1',size:20},{name:'Tasrif',x:0.78,y:0.5,color:'#8ecfff',size:20}];
-function animate(){ctx.fillStyle='rgba(10,10,26,0.15)';ctx.fillRect(0,0,W,H);if(root){let done=root.update();root.draw();if(done&&!bloomed){bloomed=true;for(let i=0;i<12;i++)blooms.push(new Bloom(W/2+(Math.random()-0.5)*120,H*0.3+ (Math.random()-0.5)*80))}}for(let b of blooms){b.update();b.draw()}for(let lb of labels){ctx.save();ctx.globalAlpha=bloomed?1:0.7;ctx.fillStyle=lb.color;ctx.font=`${bloomed? 'bold ':''}${lb.size}px Segoe UI`;ctx.shadowColor=lb.color;ctx.shadowBlur=15;ctx.textAlign='center';ctx.fillText(lb.name, W*lb.x, H*lb.y + Math.sin(Date.now()*0.002+lb.x*5)*5);ctx.restore()}requestAnimationFrame(animate)}
-animate();
-function bloomAll(){for(let i=0;i<30;i++)setTimeout(()=>{blooms.push(new Bloom(W/2+(Math.random()-0.5)*200,H*0.45+(Math.random()-0.5)*150))},i*80);document.getElementById('hint').style.display='none'}
-canvas.addEventListener('click',bloomAll);canvas.addEventListener('touchstart',bloomAll);
-setTimeout(bloomAll,800);
-</script>
-</body>
-</html>
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+let W,H,DPR;
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=innerWidth; H=innerHeight;
+  canvas.width=W*DPR; canvas.height=H*DPR;
+  canvas.style.width=W+'px'; canvas.style.height
