@@ -1,5 +1,11 @@
 TRTT-AIOS-GITOPS-ENGINE
 
+## Current artifact scope
+
+The current root application is a standalone animated HTML canvas artwork (`index.html`). The README also provides TRTT Voyage portfolio navigation. The repository does **not** currently contain an executable GitOps orchestration engine, workflow runner, deployment controller, or automated repository-management service. The repository name describes the intended project direction, not a verified live capability.
+
+Treat implementation status as **NOT IMPLEMENTED / NOT VERIFIED** until executable engine components and repeatable tests are added.
+
 ---
 
 ## TRTT Voyage Cosmic GitOps Crown
