@@ -1,5 +1,14 @@
 TRTT-AIOS-GITOPS-ENGINE
 
+
+
+> **DIAMOND KING ASSISTANT** — AI Collaborator in the TRTT Voyage ecosystem.
+>
+> **Human Owner:** ABU TAHER · **AI Collaborator:** DIAMOND KING ASSISTANT
+>
+> Human-led, AI-assisted, GitHub-verifiable. The Owner retains review and merge authority; repository changes must remain within authorized scope and supported by verifiable evidence.
+>
+> [Collaboration charter](https://github.com/TRTT-VOYAGE/TRTT-LOOP-BOSS-CORE/pull/637)
 ## Current artifact scope
 
 The current root application is a standalone animated HTML canvas artwork (`index.html`). The README also provides TRTT Voyage portfolio navigation. The repository does **not** currently contain an executable GitOps orchestration engine, workflow runner, deployment controller, or automated repository-management service. The repository name describes the intended project direction, not a verified live capability.
