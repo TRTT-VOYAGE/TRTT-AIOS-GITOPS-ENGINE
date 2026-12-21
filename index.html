@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TRTT FAMILY - Live Tree</title>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -11,13 +11,13 @@ html,body{width:100%;height:100%;background:radial-gradient(ellipse at bottom,#1
 canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
 #title{position:fixed;top:14px;left:50%;transform:translateX(-50%);color:#fff;font-family:'Great Vibes',cursive;font-size:36px;text-shadow:0 0 22px #ff7eb8;z-index:10;text-align:center;pointer-events:none}
 #title b{font-family:'Poppins',sans-serif;font-size:10px;display:block;letter-spacing:3px;color:#8ecfff;margin-top:2px}
-#tap{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);color:#ffbbd6;background:rgba(255,100,150,0.15);border:1px solid rgba(255,150,190,0.4);padding:9px 20px;border-radius:24px;font:11px Poppins;letter-spacing:1px;backdrop-filter:blur(10px);z-index:10}
+#tap{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);color:#ffbbd6;background:rgba(255,100,150,0.15);border:1px solid rgba(255,150,190,0.4);padding:9px 20px;border-radius:24px;font:11px Poppins;letter-spacing:1px;backdrop-filter:blur(10px);z-index:10;cursor:pointer}\n#tap:focus-visible{outline:3px solid #fff;outline-offset:4px}
 </style>
 </head>
 <body>
 <div id="title">Rokshana's Garden<b>TAIFA • TASRIF • TRTT FAMILY</b></div>
-<div id="tap">🌸 TAP FOR MORE BLOOMS 🌸</div>
-<canvas id="c"></canvas>
+<button id="tap" type="button" aria-label="Add more flowers and falling petals">🌸 TAP FOR MORE BLOOMS 🌸</button>
+<canvas id="c" aria-hidden="true"></canvas>
 <script>
 const canvas=document.getElementById('c'), ctx=canvas.getContext('2d');
 let W,H; function size(){W=innerWidth;H=innerHeight;canvas.width=W;canvas.height=H;} size(); addEventListener('resize',()=>{size(); build();});
@@ -121,7 +121,7 @@ function burst(){
   }
   for(let i=0;i<25;i++) petals.push({x:Math.random()*W,y:-10,sy:0.5+Math.random()*1.2,ph:Math.random()*10,rot:Math.random()*6.28,a:0.6+Math.random()*0.4,col:Math.random()>0.5?'#ffb3d6':'#a8d8ff'});
 }
-canvas.addEventListener('click',burst); canvas.addEventListener('touchstart',burst,{passive:true});
+canvas.addEventListener('click',burst); canvas.addEventListener('touchstart',burst,{passive:true});\ndocument.getElementById('tap').addEventListener('click',burst);
 setTimeout(burst,900);
 setInterval(()=>{if(petals.length<30) petals.push({x:Math.random()*W,y:-10,sy:0.4+Math.random()*0.6,ph:Math.random()*10,rot:Math.random()*6.28,a:0.5,col:Math.random()>0.5?'#ffb3d6':'#a8d8ff'});},200);
 </script>
