@@ -20,6 +20,7 @@ canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
 <canvas id="c" aria-hidden="true"></canvas>
 <script>
 const canvas=document.getElementById('c'), ctx=canvas.getContext('2d');
+const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
 let W,H; function size(){W=innerWidth;H=innerHeight;canvas.width=W;canvas.height=H;} size(); addEventListener('resize',()=>{size(); build();});
 let branches=[], flowers=[], petals=[], grow=0;
 
@@ -80,11 +81,12 @@ function loop(){
   // stars
   ctx.fillStyle='rgba(255,255,255,0.18)';
   for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(Math.random()*W,Math.random()*H*0.5,Math.random()*0.8,0,Math.PI*2);ctx.fill();}
-  if(grow<1) grow+=0.007;
+  if(grow<1) grow += reduceMotion ? 1 : 0.007;
   drawTree();
   for(let f of flowers){
-    if(f.open<1 && grow>0.55){f.open+=0.015; f.size=Math.min(f.max,f.size+0.18);}
-    f.phase+=0.012;
+    if (reduceMotion) { f.open=1; f.size=f.max; }
+    else if(f.open<1 && grow>0.55){f.open+=0.015; f.size=Math.min(f.max,f.size+0.18);}
+    if (!reduceMotion) f.phase+=0.012;
     if(f.open<=0) continue;
     ctx.save();
     ctx.translate(f.x+Math.sin(f.phase)*0.4,f.y+Math.cos(f.phase*0.6)*0.2);
@@ -111,7 +113,7 @@ function loop(){
     ctx.font='11px Poppins';ctx.globalAlpha=0.8;ctx.fillStyle='#ffdd99';ctx.fillText('mother root',W*0.5,H*0.92+18);
     ctx.restore();
   }
-  requestAnimationFrame(loop);
+  if (!reduceMotion) requestAnimationFrame(loop);
 }
 loop();
 function burst(){
