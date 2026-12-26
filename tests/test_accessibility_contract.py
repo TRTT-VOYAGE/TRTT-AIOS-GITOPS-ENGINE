@@ -17,6 +17,11 @@ class CanvasAccessibilityContractTests(unittest.TestCase):
     def test_decorative_canvas_is_hidden_from_assistive_technology(self):
         self.assertIn('<canvas id="c" aria-hidden="true"></canvas>', HTML)
 
+    def test_reduced_motion_uses_a_static_render(self):
+        self.assertIn("prefers-reduced-motion: reduce", HTML)
+        self.assertIn("if (!reduceMotion) requestAnimationFrame(loop)", HTML)
+        self.assertIn("if (reduceMotion) loop()", HTML)
+
     def test_button_has_visible_keyboard_focus(self):
         self.assertIn("#tap:focus-visible", HTML)
         self.assertIn("outline:3px solid #fff", HTML)
